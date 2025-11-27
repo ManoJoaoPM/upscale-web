@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Upscale de Imagem – RealESRGAN</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      background: #020617;
+      border-radius: 16px;
+      padding: 24px 24px 28px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      border: 1px solid rgba(148,163,184,0.2);
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+    .subtitle {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 1.25rem;
+    }
+    label {
+      font-size: 0.9rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+    input[type="file"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: #e5e7eb;
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.9rem;
+    }
+    button {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+    button:hover {
+      filter: brightness(1.05);
+    }
+    .result {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148,163,184,0.4);
+    }
+    .result img {
+      max-width: 100%;
+      border-radius: 12px;
+      margin-top: 10px;
+      border: 1px solid rgba(148,163,184,0.4);
+    }
+    .info {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+    .flash {
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .flash.error {
+      background: rgba(248,113,113,0.1);
+      border: 1px solid rgba(248,113,113,0.5);
+      color: #fecaca;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Upscale de Imagem</h1>
+    <div class="subtitle">
+      Envie uma imagem, escolha 2x ou 4x e gere uma versão com mais resolução.<br />
+      <small>Maior lado de entrada limitado a {{ max_input_side }} px para acelerar no servidor.</small>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" enctype="multipart/form-data">
+      <div class="field">
+        <label for="image">Imagem (até ~10MB):</label>
+        <input type="file" name="image" id="image" accept="image/*" required />
+      </div>
+
+      <div class="field">
+        <label>Fator de upscale:</label>
+        <div class="radio-group">
+          <label class="radio-item">
+            <input type="radio" name="scale_option" value="2"
+                   {% if chosen_scale == 2.0 %}checked{% endif %} />
+            2x
+          </label>
+          <label class="radio-item">
+            <input type="radio" name="scale_option" value="4"
+                   {% if chosen_scale == 4.0 or not chosen_scale %}checked{% endif %} />
+            4x
+          </label>
+        </div>
+      </div>
+
+      <button type="submit">Gerar imagem em alta</button>
+
+      <div class="info">
+        O processamento pode levar alguns segundos dependendo do tamanho da imagem
+        e da capacidade da VPS.
+      </div>
+    </form>
+
+    {% if result_url %}
+      <div class="result">
+        <strong>Resultado gerado{% if chosen_scale %} ({{ chosen_scale|int }}x){% endif %}!</strong><br />
+        {% if processing_time %}
+          <span class="info">Tempo de processamento: {{ processing_time }}s</span><br />
+        {% endif %}
+        <a href="{{ result_url }}" download style="font-size:0.9rem;margin-top:6px;display:inline-block;">
+          ⬇ Baixar imagem em alta
+        </a>
+        <br />
+        <img src="{{ result_url }}" alt="Imagem upscalada" />
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>
