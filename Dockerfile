@@ -25,4 +25,5 @@ COPY . .
 EXPOSE 8000
 
 # Rodar com gunicorn em produção (muito melhor que flask run)
-CMD ["gunicorn", "-w", "2", "-b", "0.0.0.0:8000", "app:app"]
+CMD ["python", "app.py"]
+
